@@ -1,37 +1,84 @@
-# Projet LE&BI – Online Retail (Projet 7)
+# Projet LE&BI – Online Retail (Projet 7) - End-to-End Business Intelligence Project
 
 Chaîne BI complète : nettoyage → entrepôt PostgreSQL en étoile → ETL pygrametl → tableau de bord → OLAP → prévision, pilotée par une interface Streamlit.
 
-## Contenu du dossier
-| Fichier | Rôle |
+## Features
+
+- **Data cleaning**: duplicates, non-product codes, invalid prices, unknown customers and cancellations.
+- **Data warehouse**: star schema in PostgreSQL with one fact table and four dimensions.
+- **ETL**: pygrametl loading with bulk `COPY` for the fact table. It can be re-run without creating duplicates.
+- **Dashboard**: KPIs and Plotly charts, filtered by period, continent and customer type.
+- **OLAP**: roll-up, drill-down, slice, dice and pivot with pandas, plus SQL `ROLLUP`/`CUBE` and an atoti cube in the notebook.
+- **Forecasting**: daily net revenue or quantity sold, comparing Ridge, Random Forest and Gradient Boosting with a 7-day average baseline.
+- **Interface**: a Streamlit app to run and monitor the whole process, with CSV and Excel exports.
+
+## Data warehouse model
+
+![Star schema](schema_etoile.png)
+
+| Table | Content |
 |---|---|
-| `app.py` | Interface Streamlit (8 pages) |
-| `utils.py` | Connexion, aperçu des sources, historique, pipeline complet |
-| `etl.py`, `dashboard.py`, `olap.py`, `ml.py` | Logique métier (générés par les notebooks 03 à 06) |
-| `RetailDW.sql` | Script de création du Data Warehouse (généré par le notebook 02) |
-| `online_retail_clean.csv` | Données nettoyées (généré par le notebook 01) |
-| `01_` … `06_*.ipynb` | Notebooks de développement |
+| `ventes` (fact) | One row per invoice line: quantity, unit price, amount (£), cancellation flag |
+| `temps` | Day, month, quarter, year, weekday |
+| `produit` | Stock code and description |
+| `client` | Customer ID, identified or unknown |
+| `pays` | Country and continent |
 
-## Prérequis
-- Python 3.11, PostgreSQL (port 5432) avec un utilisateur disposant des droits de création de base
-- Source de données : Projet 7 (Online Retail)
+## Project structure
 
-## Installation
-```
+| File | Role |
+|---|---|
+| `01_exploration_nettoyage.ipynb` | Data exploration and cleaning |
+| `02_creation_entrepot.ipynb` | Warehouse modelling and creation |
+| `03_etl_pygrametl.ipynb` | ETL process |
+| `04_dashboard.ipynb` | Dashboard |
+| `05_olap.ipynb` | OLAP analysis |
+| `06_prevision.ipynb` | Machine learning forecast |
+| `app.py` | Streamlit interface (8 pages) |
+| `etl.py`, `dashboard.py`, `olap.py`, `ml.py` | Business logic |
+| `utils.py` | Connection, data preview, run history, full pipeline |
+| `RetailDW.sql` | Warehouse creation script |
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.11
+- PostgreSQL, with a user allowed to create databases
+- The source file `Projet7.xlsx` (sheet *Online Retail*)
+
+### Installation
+
+```bash
+git clone https://github.com/OumaimaLabidi/Business-Intelligence-Project-with-python-.git
+cd Business-Intelligence-Project-with-python-
 conda create -n bi python=3.11 -y
 conda activate bi
 pip install -r requirements.txt
 ```
 
-## Préparer les données (une seule fois)
-Exécuter dans JupyterLab, dans l'ordre : `01_exploration_nettoyage.ipynb` puis `02_creation_entrepot.ipynb` (ou laisser l'interface créer l'entrepôt avec `RetailDW.sql`), et `03` à `06` pour régénérer les modules `.py`.
+### Prepare the data
 
-## Lancement
-Depuis un terminal, dans ce dossier (hors JupyterLab) :
-```
+Place `Projet7.xlsx` in the project folder, then run `01_exploration_nettoyage.ipynb` in JupyterLab. It creates `online_retail_clean.csv`.
+
+In the notebooks, set your own PostgreSQL port and password before running them.
+
+### Run the app
+
+```bash
 streamlit run app.py
 ```
-Puis : page 1 (saisir le mot de passe PostgreSQL, « Tester la connexion »), puis page 7 « Exécuter tout le processus ».
 
-## Remarque
-L'OLAP de l'interface utilise pandas (`olap.py`) ; la version atoti est présentée dans le notebook 05.
+1. On page **1. Configuration**, enter your PostgreSQL settings (the default port is 5432) and test the connection.
+2. On page **7. Exécuter tout**, run the full process. It creates the warehouse if needed, runs the ETL and refreshes the dashboard.
+
+The interface and notebooks are in French.
+
+## Tools
+
+Python, pandas, NumPy, PostgreSQL, psycopg2, pygrametl, Plotly, scikit-learn, atoti, Streamlit, JupyterLab.
+
+## Notes
+
+- The atoti section of notebook 05 needs an internet connection to check its licence.
+- December 2011 is a partial month (data up to 9 December).
