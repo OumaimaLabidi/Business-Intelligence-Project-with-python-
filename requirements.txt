@@ -1,0 +1,13 @@
+pandas
+numpy
+openpyxl
+psycopg2-binary
+pygrametl
+plotly
+scikit-learn
+streamlit
+# Notebooks uniquement (JupyterLab, OLAP atoti) :
+jupyterlab
+ipywidgets
+matplotlib
+atoti[jupyterlab]
